@@ -488,7 +488,9 @@ def run_source(name, src, capture_tb=False):
 
     buf = io.StringIO()
     try:
-        code = compile(src, os.path.join(BUGGY, name), "exec")
+        # 用**相对文件名**编译：tracebacks.json 会被提交进仓库，
+        # 若带本机绝对路径（C:\Users\<你>\...）既泄露环境、又让 diff 到处是噪音。
+        code = compile(src, os.path.join("buggy", name), "exec")
     except SyntaxError:
         return False, type(sys.exc_info()[1]).__name__, traceback.format_exc()
     try:
@@ -513,6 +515,20 @@ def check():
     return bad, tbs
 
 
+def trim_harness(tb):
+    """去掉进程内 exec 产生的第一帧（本文件自己的帧）。
+
+    为什么必须去掉：那一帧写着 `File "C:\\Users\\<你>\\...\\make_corpus.py"`——
+    tracebacks.json 是要提交进仓库的，带本机绝对路径既泄露环境，也让它成为 diff 噪音。
+    靠它解析不出任何东西：扩展只关心用户代码那一帧。
+    """
+    marker = '  File "buggy'
+    i = tb.find(marker)
+    if i < 0:
+        return tb
+    return "Traceback (most recent call last):\n" + tb[i:]
+
+
 def write_all():
     os.makedirs(BUGGY, exist_ok=True)
     os.makedirs(FIXED, exist_ok=True)
@@ -524,7 +540,7 @@ def write_all():
             f.write(fixed)
         # 导出真实 traceback：交给 Node 侧用扩展自己的解析器判族，验证语料落点对不对
         _, _, tb = run_source(name, buggy, capture_tb=True)
-        tbs[name] = tb
+        tbs[name] = trim_harness(tb)
     with open(TRACEBACKS, "w", encoding="utf-8") as f:
         json.dump(tbs, f, ensure_ascii=False, indent=1)
     print(f"已写入 {len(SPECS)} 组文件到 buggy/ 与 fixed/，另导出 tracebacks.json")

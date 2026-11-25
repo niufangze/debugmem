@@ -70,7 +70,8 @@ CASES = [
 
 
 def run_case(name, src, expect):
-    filename = os.path.join("C:\\Users\\121\\app_demo", name + ".py")
+    # 相对路径：产物 py_errors.json 可能被贴进文档，不该带本机绝对路径
+    filename = os.path.join("app_demo", name + ".py")
     rec = {"name": name, "expect": expect, "stdout": "", "stderr": "", "ok": False}
     try:
         code = compile(src, filename, "exec")
