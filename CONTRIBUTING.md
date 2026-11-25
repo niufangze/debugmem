@@ -41,6 +41,8 @@ cd extension
 npm test                    # 全部单测（约 40 秒）
 node test/core.test.js      # 单个文件
 npm run selftest            # 脚本自检
+npm run docs:check          # 文档相对链接（目录一改就断，CI 里也跑）
+npm run watch               # 增量编译（开发时常驻）
 ```
 
 > 不要用 `node --test test/`：本仓库的部分测试在受限环境里会因"子进程管道"被拒而 EPERM，

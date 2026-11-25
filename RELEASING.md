@@ -72,6 +72,7 @@ npm run typecheck                      # 0 error
 npm test                               # 全部单测
 node scripts/replay.js --self-test     # 13 项
 node scripts/export.js --self-test     # 14 项
+npm run docs:check                     # 文档链接（目录一改就断）
 cd ..
 python corpus/l1/make_corpus.py --check  # 语料自洽
 node probes/corpus_families.js         # 语料落点

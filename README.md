@@ -67,7 +67,7 @@ This is the part most projects skip, so it is stated up front.
 
 | Claim | Evidence |
 |---|---|
-| Parsing / identity / dedupe / retrieval / induction pipeline works | 226 automated checks, incl. end-to-end runs in a stub host and against a 14-defect corpus |
+| Parsing / identity / dedupe / retrieval / induction pipeline works | 232 automated checks, incl. end-to-end runs in a stub host and against a 14-defect corpus |
 | Terminal capture works in a real VS Code host | Verified manually (crash → edit → re-run → trace stored) |
 | **It makes you faster** | **Not yet proven.** Two weeks of real usage are required; the protocol and stopping rules were pre-registered *before* collecting data (`docs/07-预注册-两周观察.md`) |
 
