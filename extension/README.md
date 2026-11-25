@@ -4,7 +4,25 @@
 
 **范围（v1）**：Python 单语言 × 全量报错。不限定错误类型——错误身份由工具自带（运行时异常类型 / Pylance 规则 id / Ruff 规则码）。
 
-**当前状态（0.2.0）**：机制已打通并在真实宿主里验证；**效果尚待验证**——它现在能保证"每次修复都被记下来、下次同类报错能被找出来"，不能保证"你一定觉得有用"。判断标准见仓库里的 `docs/06-如何看出它真的有用.md`。
+**当前状态（0.2.0）**：机制已打通并在真实宿主里验证；**效果尚待验证**——它现在能保证"每次修复都被记下来、下次同类报错能被找出来"，不能保证"你一定觉得有用"。判断标准见 `docs/06-如何看出它真的有用.md`。
+
+---
+
+### In English
+
+**DebugMem** is a local-first memory for debugging. It watches your Python errors and the diff you
+apply to fix them, stores the pair locally (SQLite), and resurfaces the past fix when a similar error
+appears again — attached to the error line, with the exact change you made.
+
+- **Zero telemetry, no account, no server.** The only outbound call happens when *you* run policy
+  induction; it uses the language model already authenticated in your editor, and shows you the exact
+  payload first.
+- **Zero runtime dependencies** (uses the built-in `node:sqlite`).
+- **Honest status:** the mechanism is verified; whether it makes you measurably faster is **not yet
+  proven** — the extension ships with a control group and an evidence report so you can settle it
+  yourself. Nothing here claims otherwise.
+
+> The UI strings are currently Chinese-only; the repository docs cover the design in depth.
 
 ---
 

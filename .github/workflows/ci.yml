@@ -40,6 +40,10 @@ jobs:
         working-directory: extension
         run: npm run selftest
 
+      - name: Docs links resolve
+        working-directory: extension
+        run: npm run docs:check
+
       - name: Package vsix
         working-directory: extension
         run: npm run package

@@ -1,7 +1,7 @@
 {
   "name": "debugmem",
-  "displayName": "DebugMem — 调试经验记忆",
-  "description": "把你每次修 bug 的过程沉淀成可复用的检查路径，下次同类报错自动提醒。",
+  "displayName": "DebugMem — 调试经验记忆 (local-first debugging memory)",
+  "description": "把你每次修 bug 的过程沉淀成可复用的检查路径，下次同类报错自动提醒。Local-first debugging memory for Python: records each error + your fix, resurfaces it next time. No account, no telemetry.",
   "version": "0.2.0",
   "publisher": "local",
   "license": "MIT",
@@ -172,8 +172,10 @@
   "scripts": {
     "vscode:prepublish": "npm run compile",
     "compile": "tsc -p ./",
+    "watch": "tsc -p ./ --watch",
     "typecheck": "tsc -p ./ --noEmit",
-    "test": "node test/core.test.js && node test/python.test.js && node test/terminal.test.js && node test/terminal-capture.test.js && node test/identity.test.js && node test/family-recall.test.js && node test/control.test.js && node test/exposure.test.js && node test/induce.test.js && node test/worldmodel.test.js && node test/skill.test.js && node test/readiness.test.js && node test/manifest.test.js && node test/l1-corpus.test.js && node test/report.test.js && node test/deprecation.test.js && node test/stub-host.test.js",
+    "docs:check": "node ../tools/check-links.js",
+    "test": "node test/core.test.js && node test/python.test.js && node test/terminal.test.js && node test/terminal-capture.test.js && node test/identity.test.js && node test/family-recall.test.js && node test/control.test.js && node test/exposure.test.js && node test/induce.test.js && node test/worldmodel.test.js && node test/skill.test.js && node test/readiness.test.js && node test/manifest.test.js && node test/storage-path.test.js && node test/l1-corpus.test.js && node test/report.test.js && node test/deprecation.test.js && node test/stub-host.test.js",
     "report": "node scripts/effect-report.js",
     "replay": "node scripts/replay.js",
     "export": "node scripts/export.js",

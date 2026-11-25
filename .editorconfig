@@ -1,0 +1,28 @@
+# https://editorconfig.org
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 2
+
+# 脚本与配置
+[*.{js,ts,json,yml,yaml}]
+indent_size = 2
+
+[*.py]
+indent_size = 4
+
+[*.md]
+# Markdown 的硬换行是两个空格，不能一律删
+trim_trailing_whitespace = false
+
+# Windows 脚本：必须 CRLF（PowerShell 5.1 对 LF 的 .ps1 容错差）
+[*.ps1]
+end_of_line = crlf
+
+[*.docx]
+insert_final_newline = false

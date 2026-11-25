@@ -20,6 +20,7 @@ const path = require('node:path');
 const { DebugMemStore } = require('../out/core/store.js');
 const { buildEffectReport } = require('../out/core/report.js');
 const { renderEffectReport } = require('../out/core/reportFormat.js');
+const { resolveDbPath } = require('./lib/storage.js');
 
 function parseArgs(argv) {
   const out = { json: false, db: null, out: null, project: '(全部)' };
@@ -34,23 +35,20 @@ function parseArgs(argv) {
   return out;
 }
 
-function defaultDbPath() {
-  const base = process.env.APPDATA || process.env.HOME || '.';
-  return path.join(base, 'Code', 'User', 'globalStorage', 'local.debugmem', 'debugmem.db');
-}
-
 function main() {
   const args = parseArgs(process.argv.slice(2));
   if (args.help) {
     console.log('node scripts/effect-report.js [--db <path>] [--json] [--out <file>] [--project <id>]');
     return 0;
   }
-  const dbPath = args.db || defaultDbPath();
+  const dbPath = resolveDbPath(args.db);
   if (!fs.existsSync(dbPath)) {
     console.error(`找不到数据库：${dbPath}`);
     console.error('先在 VS Code 里跑几次（或指定 --db）再来看。');
     return 2;
   }
+  // 走 stderr：stdout 保持纯 Markdown，管道出去还能直接用
+  console.error(`库：${dbPath}`);
 
   // 只读：报表工具永远不该改变被审对象
   const store = new DebugMemStore(dbPath, { readOnly: true });

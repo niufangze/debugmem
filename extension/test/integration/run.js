@@ -40,11 +40,14 @@ exports.run = async function run() {
 
   try {
     await step('扩展被发现并激活', async () => {
-      const ext = vscode.extensions.getExtension('local.debugmem');
-      if (!ext) throw new Error('未发现扩展 local.debugmem（检查 publisher/name）');
+      // 扩展 id = `<publisher>.<name>`：上架前是 local.debugmem，换 publisher 后必须同步，
+      // 否则集成测试会在"找不到扩展"这一步失败，而看起来像是代码坏了。
+      const extId = process.env.DEBUGMEM_EXT_ID || 'local.debugmem';
+      const ext = vscode.extensions.getExtension(extId);
+      if (!ext) throw new Error(`未发现扩展 ${extId}（检查 publisher/name，或用 DEBUGMEM_EXT_ID 覆盖）`);
       await ext.activate();
       if (!ext.isActive) throw new Error('activate 后 isActive 仍为 false');
-      return `vscode=${vscode.version}`;
+      return `vscode=${vscode.version} ext=${extId}`;
     });
 
     await step('命令已注册', async () => {

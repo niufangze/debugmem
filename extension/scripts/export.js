@@ -47,8 +47,8 @@ const {
 const CELL_LIMITS = { identity: 34, path: 64, symbol: 28, summary: 100 };
 /** 默认最多导出多少条（库可能越攒越大；截断时会在文件头注明） */
 const DEFAULT_LIMIT = 1000;
-/** 全局存储目录名 = `${publisher}.${name}`（见 package.json: local / debugmem） */
-const STORAGE_DIR = 'local.debugmem';
+/** 全局存储目录的**后缀**（目录名 = `${publisher}${STORAGE_SUFFIX}`；publisher 会随上架变化，别写死） */
+const STORAGE_SUFFIX = '.debugmem';
 const DB_FILE = 'debugmem.db';
 
 // ───────────────────────────── CLI ─────────────────────────────
@@ -80,7 +80,7 @@ function helpText() {
     '  --self-test        自检，断言全过才 exit 0',
     '',
     '环境变量：DEBUGMEM_DB 可指定数据库路径（等价于 --db）。',
-    `扩展里的库路径：<globalStorage>/${STORAGE_DIR}/${DB_FILE}`,
+    `扩展里的库路径：<globalStorage>/<publisher>${STORAGE_SUFFIX}/${DB_FILE}`,
   ].join('\n');
 }
 
@@ -93,14 +93,27 @@ function candidateDbPaths() {
   const editors = ['Code', 'Code - Insiders', 'VSCodium', 'Cursor'];
   const home = os.homedir();
   const appData = process.env.APPDATA;
+  /** 某编辑器变体的 globalStorage 根 */
+  const rootOf = (editor) => {
+    if (process.platform === 'win32' && appData) return path.join(appData, editor, 'User', 'globalStorage');
+    if (process.platform === 'darwin') return path.join(home, 'Library', 'Application Support', editor, 'User', 'globalStorage');
+    return path.join(home, '.config', editor, 'User', 'globalStorage');
+  };
   for (const editor of editors) {
-    if (process.platform === 'win32' && appData) {
-      out.push(path.join(appData, editor, 'User', 'globalStorage', STORAGE_DIR, DB_FILE));
-    } else if (process.platform === 'darwin') {
-      out.push(path.join(home, 'Library', 'Application Support', editor, 'User', 'globalStorage', STORAGE_DIR, DB_FILE));
-    } else {
-      out.push(path.join(home, '.config', editor, 'User', 'globalStorage', STORAGE_DIR, DB_FILE));
+    const root = rootOf(editor);
+    // 目录名是 `<publisher>.debugmem`：publisher 会随上架变化，所以**扫**而不是写死 `local`。
+    // 写死的后果是换 publisher 那天导出工具静默读空库，然后告诉用户"你没有数据"。
+    let names = [];
+    try {
+      names = fs.readdirSync(root);
+    } catch {
+      continue; // 该变体没装过
     }
+    for (const name of names) {
+      if (name.endsWith(STORAGE_SUFFIX)) out.push(path.join(root, name, DB_FILE));
+    }
+    // 兜底：目录存在但还没有任何 `*.debugmem` 时，仍给出默认位置（错误信息更有用）
+    out.push(path.join(root, `local${STORAGE_SUFFIX}`, DB_FILE));
   }
   return out;
 }
@@ -117,7 +130,7 @@ function resolveDbPath(explicit) {
   throw new Error(
     '没找到 DebugMem 数据库。\n' +
       '  用 --db 指定，或设环境变量 DEBUGMEM_DB。\n' +
-      `  常见位置：<globalStorage>/${STORAGE_DIR}/${DB_FILE}` +
+      `  常见位置：<globalStorage>/<publisher>${STORAGE_SUFFIX}/${DB_FILE}` +
       (candidateDbPaths().length ? `\n  检查过：\n    ${candidateDbPaths().join('\n    ')}` : ''),
   );
 }

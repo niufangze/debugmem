@@ -2,9 +2,8 @@
 const { DatabaseSync } = require('node:sqlite');
 const path = require('node:path');
 
-const dbPath =
-  process.argv[2] ||
-  path.join(process.env.APPDATA || '.', 'Code', 'User', 'globalStorage', 'local.debugmem', 'debugmem.db');
+const { resolveDbPath } = require('../extension/scripts/lib/storage.js');
+const dbPath = resolveDbPath(process.argv[2]);
 
 const d = new DatabaseSync(dbPath, { readOnly: true });
 const one = (sql) => {

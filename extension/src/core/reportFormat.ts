@@ -45,8 +45,7 @@ function armRow(a: ArmStats): string {
  * 刻意不输出"整体评分"之类的单一数字：一个被压成 86 分的指标，
  * 会掩盖"其实只有 3 个样本"这件事，而这正是要防的。
  */
-export function renderEffectReport(r: EffectReport, opts: { ansi?: boolean } = {}): string {
-  const ansi = opts.ansi ?? false;
+export function renderEffectReport(r: EffectReport): string {
   const L: string[] = [];
   const t = r.totals;
 
@@ -200,6 +199,5 @@ export function renderEffectReport(r: EffectReport, opts: { ansi?: boolean } = {
   L.push('');
   L.push('*本报告全部由本地数据库计算，不含任何上传。*');
 
-  const text = L.join('\n');
-  return ansi ? text : text;
+  return L.join('\n');
 }
