@@ -117,6 +117,10 @@ npx vsce publish --packagePath debugmem-<version>.vsix
 
 或者先 `npx vsce package` 再在 Marketplace 网页上传。
 
+> **建议补两张真实截图**（本仓库没有截图，因为不想放合成图）：一张"报错行灯泡里的历史修复"，
+> 一张"效果报告"。市场页面上有截图与只有文字的转化率差很多。截图请来自**你自己真实使用**的窗口，
+> 不要摆拍。
+
 ### 1.6 GitHub Release
 
 ```powershell
