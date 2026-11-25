@@ -184,7 +184,8 @@
     "synthetic:ingest": "node scripts/synthetic-ingest.js --db ../synthetic-data/debugmem-synthetic.db",
     "debug:ranking": "node scripts/debug-ranking.js",
     "package": "vsce package --no-dependencies --out debugmem-0.2.0.vsix",
-    "package:verify": "node scripts/verify-vsix.js"
+    "package:verify": "node scripts/verify-vsix.js",
+    "publish:marketplace": "vsce publish"
   },
   "devDependencies": {
     "@types/node": "^26.6.6",
