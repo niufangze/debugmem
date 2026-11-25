@@ -1,0 +1,98 @@
+/**
+ * 集成测试：在真实的 VS Code 扩展宿主里跑（不是 mock）。
+ * 验证的东西只有一件 —— "这个设计能不能真的在编辑器里落地"：
+ *   1. 扩展能被激活，且 activation 里创建数据库成功（node:sqlite 在宿主里真的可用）；
+ *   2. 声明的命令都注册上了；
+ *   3. 诊断事件是真实可订阅的，且能读到 Error 级诊断（自动采集的前提）；
+ *   4. 工作区相对路径转换可用（存储可移植的前提）。
+ *
+ * 结果写文件而不是靠 stdout：测试宿主是被 Start-Process 拉起的，
+ * 没有管道可读，落盘是唯一可靠的取证方式。
+ */
+const fs = require('node:fs');
+
+const OUT = process.env.DEBUGMEM_TEST_OUT || 'debugmem-integration-result.json';
+const results = [];
+const record = (name, ok, detail) => {
+  results.push({ name, ok, detail });
+  console.log(`[integration] ${ok ? 'PASS' : 'FAIL'} ${name}${detail ? ' :: ' + detail : ''}`);
+};
+
+const flush = (fatal) => {
+  try {
+    fs.writeFileSync(OUT, JSON.stringify({ results, fatal: fatal ? String(fatal && fatal.stack || fatal) : null }, null, 2), 'utf8');
+  } catch (e) {
+    console.error('[integration] 无法写入结果文件', e);
+  }
+};
+
+exports.run = async function run() {
+  const vscode = require('vscode');
+  const step = async (name, fn) => {
+    try {
+      const detail = await fn();
+      record(name, true, detail);
+    } catch (e) {
+      record(name, false, e && e.message);
+      throw e;
+    }
+  };
+
+  try {
+    await step('扩展被发现并激活', async () => {
+      const ext = vscode.extensions.getExtension('local.debugmem');
+      if (!ext) throw new Error('未发现扩展 local.debugmem（检查 publisher/name）');
+      await ext.activate();
+      if (!ext.isActive) throw new Error('activate 后 isActive 仍为 false');
+      return `vscode=${vscode.version}`;
+    });
+
+    await step('命令已注册', async () => {
+      const cmds = await vscode.commands.getCommands(true);
+      const need = ['debugmem.showTraces', 'debugmem.openStoreFolder'];
+      const missing = need.filter((c) => !cmds.includes(c));
+      if (missing.length) throw new Error('缺少命令: ' + missing.join(','));
+      return need.join(', ');
+    });
+
+    await step('诊断 API 可用', async () => {
+      if (typeof vscode.languages.onDidChangeDiagnostics !== 'function') throw new Error('onDidChangeDiagnostics 不存在');
+      const all = vscode.languages.getDiagnostics();
+      return `诊断集合=${all.length}`;
+    });
+
+    await step('能观测到真实诊断事件（自动采集的命脉）', async () => {
+      const doc = await vscode.workspace.openTextDocument({
+        language: 'typescript',
+        content: 'const x: number = "not a number";\n',
+      });
+      await vscode.window.showTextDocument(doc);
+      const seen = await new Promise((resolve) => {
+        const to = setTimeout(() => resolve(null), 20000);
+        const sub = vscode.languages.onDidChangeDiagnostics(() => {
+          const d = vscode.languages.getDiagnostics(doc.uri).filter((x) => x.severity === vscode.DiagnosticSeverity.Error);
+          if (d.length > 0) {
+            clearTimeout(to);
+            sub.dispose();
+            resolve(d);
+          }
+        });
+      });
+      if (!seen) throw new Error('20s 内未收到含 Error 的诊断事件');
+      return seen.map((d) => `[${d.source || '?'}] ${d.message.slice(0, 70)}`).join(' | ');
+    });
+
+    await step('工作区相对路径转换可用', async () => {
+      const doc = await vscode.workspace.openTextDocument({ language: 'plaintext', content: 'x' });
+      const rel = vscode.workspace.asRelativePath(doc.uri, false);
+      if (!rel || typeof rel !== 'string') throw new Error('asRelativePath 返回空');
+      return rel;
+    });
+
+    flush(null);
+    console.log('[integration] 全部通过 ✔');
+  } catch (e) {
+    flush(e);
+    throw e;
+  }
+};

@@ -1,0 +1,196 @@
+{
+  "name": "debugmem",
+  "displayName": "DebugMem — 调试经验记忆",
+  "description": "把你每次修 bug 的过程沉淀成可复用的检查路径，下次同类报错自动提醒。",
+  "version": "0.2.0",
+  "publisher": "local",
+  "license": "MIT",
+  "icon": "icon.png",
+  "galleryBanner": {
+    "color": "#0B4FA8",
+    "theme": "dark"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/OWNER/debugmem.git"
+  },
+  "homepage": "https://github.com/OWNER/debugmem#readme",
+  "bugs": {
+    "url": "https://github.com/OWNER/debugmem/issues"
+  },
+  "keywords": [
+    "debugging",
+    "memory",
+    "experience",
+    "python",
+    "traceback",
+    "sqlite",
+    "local-first",
+    "no-telemetry"
+  ],
+  "engines": {
+    "vscode": "^1.113.0"
+  },
+  "categories": [
+    "Other",
+    "Programming Languages"
+  ],
+  "main": "./out/extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "debugmem.menu",
+        "title": "DebugMem: 菜单（全部功能）"
+      },
+      {
+        "command": "debugmem.showTraces",
+        "title": "DebugMem: 查看已沉淀的经验"
+      },
+      {
+        "command": "debugmem.openStoreFolder",
+        "title": "DebugMem: 打开数据库所在文件夹"
+      },
+      {
+        "command": "debugmem.showHistory",
+        "title": "DebugMem: 查看某条历史修复"
+      },
+      {
+        "command": "debugmem.showSkill",
+        "title": "DebugMem: 查看某条技能"
+      },
+      {
+        "command": "debugmem.markHelpful",
+        "title": "DebugMem: 标记刚才的建议有用"
+      },
+      {
+        "command": "debugmem.markNotHelpful",
+        "title": "DebugMem: 标记刚才的建议没用"
+      },
+      {
+        "command": "debugmem.showStats",
+        "title": "DebugMem: 显示评估统计"
+      },
+      {
+        "command": "debugmem.effectReport",
+        "title": "DebugMem: 效果报告（到底帮没帮上忙）"
+      },
+      {
+        "command": "debugmem.induce",
+        "title": "DebugMem: 归纳策略（把多条修复经验压缩成可执行检查路径）"
+      },
+      {
+        "command": "debugmem.inductionReady",
+        "title": "DebugMem: 归纳准备度（L2 为什么是 0 条）"
+      },
+      {
+        "command": "debugmem.reviewPolicies",
+        "title": "DebugMem: 审核策略（候选 → 生效）"
+      },
+      {
+        "command": "debugmem.showWorld",
+        "title": "DebugMem: 查看项目认知（这个项目里通常什么成立）"
+      },
+      {
+        "command": "debugmem.recomputeWorld",
+        "title": "DebugMem: 重建项目认知"
+      },
+      {
+        "command": "debugmem.crystallize",
+        "title": "DebugMem: 把策略结晶成技能"
+      },
+      {
+        "command": "debugmem.showSkills",
+        "title": "DebugMem: 查看技能列表"
+      },
+      {
+        "command": "debugmem.skillWorked",
+        "title": "DebugMem: 这条技能有效"
+      },
+      {
+        "command": "debugmem.skillFailed",
+        "title": "DebugMem: 这条技能无效"
+      },
+      {
+        "command": "debugmem.showLog",
+        "title": "DebugMem: 打开诊断日志"
+      },
+      {
+        "command": "debugmem.diagnose",
+        "title": "DebugMem: 环境诊断（排查为什么没记录）"
+      }
+    ],
+    "views": {
+      "explorer": [
+        {
+          "id": "debugmem.tracesView",
+          "name": "调试经验",
+          "when": "debugmem.enabled"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "DebugMem",
+      "properties": {
+        "debugmem.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "启用自动采集。关闭后不再新增任何轨迹。"
+        },
+        "debugmem.capture.autoCommit": {
+          "type": "boolean",
+          "default": false,
+          "description": "修复完成后静默入库（不弹确认）。默认关闭，v1 建议保持关闭以人工把关。"
+        },
+        "debugmem.capture.minCaseMs": {
+          "type": "number",
+          "default": 1500,
+          "description": "诊断存活时间低于该毫秒数则不记录（过滤输入过程中的瞬时错误）。"
+        },
+        "debugmem.capture.contextLines": {
+          "type": "number",
+          "default": 5,
+          "description": "记录报错处上下各多少行代码。"
+        },
+        "debugmem.capture.terminal": {
+          "type": "boolean",
+          "default": true,
+          "description": "捕获终端里的 Python 运行时异常（traceback）。这是运行时错误进入记忆库的唯一入口，需要终端启用 Shell Integration（VS Code 默认启用）。"
+        },
+        "debugmem.control.withholdRatio": {
+          "type": "number",
+          "default": 0,
+          "minimum": 0,
+          "maximum": 100,
+          "description": "对照组：按确定性哈希随机扣下此比例的帮助（0–100，0=关闭）。用于证明「干预次数下降」不是熟练度造成的。按 (报错签名, 日期) 决定，同一天内恒定，不会闪烁。观测期间建议设为 33，正式使用保持 0。"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "typecheck": "tsc -p ./ --noEmit",
+    "test": "node test/core.test.js && node test/python.test.js && node test/terminal.test.js && node test/terminal-capture.test.js && node test/identity.test.js && node test/family-recall.test.js && node test/control.test.js && node test/exposure.test.js && node test/induce.test.js && node test/worldmodel.test.js && node test/skill.test.js && node test/readiness.test.js && node test/manifest.test.js && node test/l1-corpus.test.js && node test/report.test.js && node test/deprecation.test.js && node test/stub-host.test.js",
+    "report": "node scripts/effect-report.js",
+    "replay": "node scripts/replay.js",
+    "export": "node scripts/export.js",
+    "replay:selftest": "node scripts/replay.js --self-test",
+    "export:selftest": "node scripts/export.js --self-test",
+    "selftest": "node scripts/replay.js --self-test && node scripts/export.js --self-test",
+    "synthetic:gen": "python ../probes/gen_synthetic_faults.py",
+    "synthetic:ingest": "node scripts/synthetic-ingest.js --db ../synthetic-data/debugmem-synthetic.db",
+    "debug:ranking": "node scripts/debug-ranking.js",
+    "package": "vsce package --no-dependencies --out debugmem-0.2.0.vsix",
+    "package:verify": "node scripts/verify-vsix.js"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "@types/vscode": "1.110.0",
+    "@vscode/test-electron": "^3.1.0",
+    "@vscode/vsce": "^4.1.1",
+    "typescript": "^7.0.2"
+  }
+}

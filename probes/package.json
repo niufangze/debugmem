@@ -1,0 +1,9 @@
+﻿{
+  "name": "debugmem-probes",
+  "version": "0.0.1",
+  "private": true,
+  "description": "可行性验证探针。embed_probe.mjs 需要额外安装 @huggingface/transformers。",
+  "scripts": {
+    "embed": "node embed_probe.mjs"
+  }
+}

@@ -1,0 +1,31 @@
+# 依赖与构建产物
+node_modules/
+out/
+*.vsix
+dist/
+
+# 运行时数据（扩展的本地数据库，绝不入库）
+*.db
+*.db-wal
+*.db-shm
+integration-result.json
+
+# 探针/语料的临时产物（源码保留，生成物不入库）
+probes/*.out.txt
+probes/py_errors.json
+probes/synthetic_faults.json
+probes/direct_run/*.json
+probes/direct_run/*.txt
+corpus/l1/work/
+corpus/verify/.work/
+corpus/synthetic-data/
+
+# 本地协作状态（AgentTeams 等工具的工作目录）
+.agent-teams/
+
+# 编辑器/系统
+.DS_Store
+Thumbs.db
+.vscode-test/
+.hf-cache/
+.npm-cache/

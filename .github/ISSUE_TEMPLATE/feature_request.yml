@@ -1,0 +1,41 @@
+name: Feature request
+description: 提一个功能或改进方向
+labels: ['enhancement']
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: 你想解决什么
+      description: 描述场景，不要直接描述功能。例如"我每周都会遇到同一类 KeyError，但提示里只有 diff，没有当时为什么这么改"。
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 你希望它怎么表现
+
+  - type: dropdown
+    id: layer
+    attributes:
+      label: 属于哪一层（不确定就选"不确定"）
+      options:
+        - L1 采集（记录什么）
+        - L2 策略（归纳出的检查路径）
+        - L3 环境认知（项目级事实）
+        - Skill（可执行技能）
+        - 效果评估（怎么判断有用）
+        - 界面/命令
+        - 不确定
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: rules
+    attributes:
+      label: 请确认（这两条是这个项目的底线）
+      options:
+        - label: 这个改动不会让合成数据进入真实记忆库
+          required: true
+        - label: 如果新增一层/一个能力，我会同时提供"把它变成下一层原料"的命令与测试
+          required: true

@@ -1,0 +1,31 @@
+# 打包时排除的文件（vsce 读取）。
+# 原则：安装包里只留"运行扩展需要的东西"——package.json + out/*.js + 说明文档。
+# 源码、测试、脚本、语料一律不进包（它们对运行无用，只会让包变大、也让用户看到一堆噪音）。
+
+# 开发期资产
+src/**
+test/**
+scripts/**
+**/*.ts
+!out/**/*.js
+
+# 源码映射（体积大且只对调试源码有用）
+**/*.map
+
+# 工具与缓存
+node_modules/**
+.npm-cache/**
+.vscode/**
+.vscode-test/**
+out/**/*.d.ts
+
+# 配置与元信息
+tsconfig.json
+.gitignore
+run-integration.ps1
+launch-integration.js
+integration-result.json
+**/*.vsix
+**/*.db
+**/*.db-wal
+**/*.db-shm

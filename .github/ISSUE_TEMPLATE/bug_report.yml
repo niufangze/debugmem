@@ -1,0 +1,67 @@
+name: Bug report
+description: 报一个问题（没记录、记错了、提示不对……）
+labels: ['bug']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        在报之前，先跑一次 **`DebugMem: 环境诊断（排查为什么没记录）`** ——
+        它会把终端能力、设置、数据计数、最近日志一次性列出来，多数"没记录"的问题能直接看出来。
+
+  - type: input
+    id: version
+    attributes:
+      label: 扩展版本
+      placeholder: 0.2.0（见扩展面板）
+    validations:
+      required: true
+
+  - type: input
+    id: vscode
+    attributes:
+      label: VS Code 版本与操作系统
+      placeholder: 1.113.0 / Windows 11 26100
+    validations:
+      required: true
+
+  - type: dropdown
+    id: terminal
+    attributes:
+      label: 默认集成终端
+      description: 终端捕获依赖 Shell Integration，cmd.exe 不支持。
+      options:
+        - PowerShell
+        - bash
+        - zsh
+        - fish
+        - cmd.exe（不支持，见 README）
+        - 其他 / 不确定
+    validations:
+      required: true
+
+  - type: textarea
+    id: what
+    attributes:
+      label: 发生了什么
+      description: 期望 vs 实际。如果是"没记录"，请附上环境诊断的输出。
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      placeholder: |
+        1. 打开某个 Python 文件夹
+        2. 终端里跑 `python x.py`（会崩）
+        3. 改好后重跑
+        4. 状态栏计数没有变化
+    validations:
+      required: true
+
+  - type: textarea
+    id: log
+    attributes:
+      label: 诊断日志（`DebugMem: 打开诊断日志`）
+      description: 只贴相关片段即可；日志已脱敏，但请自己再扫一眼有没有内部路径/密钥。
+      render: text

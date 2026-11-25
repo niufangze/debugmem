@@ -1,0 +1,61 @@
+name: Release
+
+# 打 tag（v0.2.0 这种）时自动：校验 → 打包 → 附到 GitHub Release。
+# 想同时发到 Marketplace，就在仓库 Secrets 里配对 VSCE_PAT（Marketplace PAT），本工作流会自动 publish。
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    env:
+      # 没配 secret 时它是空字符串，下面的 publish 步骤会被跳过
+      VSCE_PAT: ${{ secrets.VSCE_PAT }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: extension/package-lock.json
+
+      - name: Install
+        working-directory: extension
+        run: npm ci
+
+      - name: Verify before shipping
+        working-directory: extension
+        run: |
+          npm run typecheck
+          npm test
+          npm run selftest
+
+      - name: Package
+        working-directory: extension
+        run: npm run package
+
+      - name: Publish to Marketplace (only when VSCE_PAT is configured)
+        if: ${{ env.VSCE_PAT != '' }}
+        working-directory: extension
+        shell: pwsh
+        run: |
+          $vsix = Get-ChildItem *.vsix | Select-Object -First 1
+          Write-Host "publishing $($vsix.Name)"
+          npx vsce publish --packagePath $vsix.FullName
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: extension/*.vsix
+          generate_release_notes: false
+          body: |
+            见 [`extension/CHANGELOG.md`](extension/CHANGELOG.md) 对应段落。
+
+            **安装**：下载下方 `.vsix` → VS Code 扩展面板右上角 `...` → *Install from VSIX*。

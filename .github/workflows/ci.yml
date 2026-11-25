@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    # 为什么只跑 Windows：终端捕获依赖 VS Code 的 Shell Integration，
+    # 而本项目所有真实验证都是在 Windows + PowerShell 上做的。
+    # 在没验证过的平台上标绿，比没有 CI 更容易骗人。加 Linux 之前请先真跑通一遍。
+    runs-on: windows-latest
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          # 需要 Node ≥ 22：扩展用内置 node:sqlite（零原生依赖的关键）
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: extension/package-lock.json
+
+      - name: Install
+        working-directory: extension
+        run: npm ci
+
+      - name: Typecheck
+        working-directory: extension
+        run: npm run typecheck
+
+      - name: Unit + end-to-end tests
+        working-directory: extension
+        run: npm test
+
+      - name: Script self-checks
+        working-directory: extension
+        run: npm run selftest
+
+      - name: Package vsix
+        working-directory: extension
+        run: npm run package
+
+      - name: Inspect package contents
+        working-directory: extension
+        run: npx vsce ls
+
+      - name: Upload vsix
+        uses: actions/upload-artifact@v4
+        with:
+          name: debugmem-vsix
+          path: extension/*.vsix
+          if-no-files-found: error
