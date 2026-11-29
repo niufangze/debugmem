@@ -1,4 +1,4 @@
-﻿# 用本机 VS Code 直接拉起扩展宿主跑集成测试。
+# 用本机 VS Code 直接拉起扩展宿主跑集成测试。
 # 不用 @vscode/test-electron 的 runTests：它会 spawn 子进程并接管 stdout，
 # 在受限环境下会 EPERM。这里改用 Start-Process（不接管 stdio）+ 结果落盘。
 $ErrorActionPreference = 'Stop'
@@ -15,11 +15,14 @@ $outFile = Join-Path $root 'integration-result.json'
 if (Test-Path $outFile) { Remove-Item $outFile -Force }
 $env:DEBUGMEM_TEST_OUT = $outFile
 
+# 路径里可能有空格（本仓库的目录名就带空格）：**参数值必须自己带引号**。
+# 否则 Start-Process 把 "--extensionDevelopmentPath=C:\...\VS" 切断，
+# 宿主会报 `Cannot find module 'c:\Users\...\VS'`——而且看起来像测试文件写错了。
 $args = @(
-  "--extensionDevelopmentPath=$root",
-  "--extensionTestsPath=$(Join-Path $root 'test\integration\run.js')",
-  "--user-data-dir=$ud",
-  "--extensions-dir=$ed",
+  "--extensionDevelopmentPath=`"$root`"",
+  "--extensionTestsPath=`"$(Join-Path $root 'test\integration\run.js')`"",
+  "--user-data-dir=`"$ud`"",
+  "--extensions-dir=`"$ed`"",
   '--disable-extensions',
   '--disable-gpu',
   '--no-sandbox',

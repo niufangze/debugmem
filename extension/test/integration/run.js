@@ -10,6 +10,7 @@
  * 没有管道可读，落盘是唯一可靠的取证方式。
  */
 const fs = require('node:fs');
+const path = require('node:path');
 
 const OUT = process.env.DEBUGMEM_TEST_OUT || 'debugmem-integration-result.json';
 const results = [];
@@ -40,9 +41,9 @@ exports.run = async function run() {
 
   try {
     await step('扩展被发现并激活', async () => {
-      // 扩展 id = `<publisher>.<name>`：上架前是 local.debugmem，换 publisher 后必须同步，
+      // 扩展 id = `<publisher>.<name>`：默认 publisher 为 debugmem；换 publisher 后需同步（或用 DEBUGMEM_EXT_ID），
       // 否则集成测试会在"找不到扩展"这一步失败，而看起来像是代码坏了。
-      const extId = process.env.DEBUGMEM_EXT_ID || 'local.debugmem';
+      const extId = process.env.DEBUGMEM_EXT_ID || 'debugmem.debugmem';
       const ext = vscode.extensions.getExtension(extId);
       if (!ext) throw new Error(`未发现扩展 ${extId}（检查 publisher/name，或用 DEBUGMEM_EXT_ID 覆盖）`);
       await ext.activate();
@@ -90,6 +91,26 @@ exports.run = async function run() {
       const rel = vscode.workspace.asRelativePath(doc.uri, false);
       if (!rel || typeof rel !== 'string') throw new Error('asRelativePath 返回空');
       return rel;
+    });
+
+    await step('旧库迁移（仅当设置 DEBUGMEM_EXPECT_MIGRATION=1 时校验）', async () => {
+      if (process.env.DEBUGMEM_EXPECT_MIGRATION !== '1') return '(跳过)';
+      // 换成正式 publisher 后 globalStorage 目录会改名；扩展应把旧目录的库拷过来。
+      // 这一步在真实宿主里验证"拷完能打开、数据还在"，而不是只信单测。
+      const ud = process.env.DEBUGMEM_UD;
+      if (!ud) throw new Error('需要 DEBUGMEM_UD 指向本次 --user-data-dir');
+      const dbPath = path.join(ud, 'User', 'globalStorage', 'debugmem.debugmem', 'debugmem.db');
+      if (!fs.existsSync(dbPath)) throw new Error(`迁移后当前目录没有库：${dbPath}`);
+      const { DatabaseSync } = require('node:sqlite');
+      const db = new DatabaseSync(dbPath, { readOnly: true });
+      try {
+        const onsets = db.prepare('SELECT COUNT(*) c FROM onsets').get().c;
+        const traces = db.prepare('SELECT COUNT(*) c FROM traces').get().c;
+        if (onsets < 1) throw new Error('迁移过来的库里没有任何 onset，说明拷的是空库');
+        return `onsets=${onsets} traces=${traces}`;
+      } finally {
+        db.close();
+      }
     });
 
     flush(null);

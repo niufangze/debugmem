@@ -12,21 +12,24 @@
 
 | 位置 | 现在 | 改成 |
 |---|---|---|
-| `extension/package.json` → `publisher` | `local` | 你在 Marketplace 的 publisher id（小写字母/数字/短横线） |
+| `extension/package.json` → `publisher` | `debugmem`（占位） | 你在 Marketplace 的 publisher id（小写字母/数字/短横线）。**扩展内置了旧目录自动迁移**，换 id 不会丢历史数据 |
 | `extension/package.json` → `repository.url` / `homepage` / `bugs.url` | `https://github.com/OWNER/debugmem` | 你的仓库地址 |
 | `extension/CHANGELOG.md` → 底部链接 | `…/OWNER/debugmem/releases/tag/v*` | 同上 |
 
 验收：`cd extension; npx vsce ls` 能列出文件；`npm run package` 无 warning。
 
-> ⚠️ **改 `publisher` 会改数据目录**：`globalStorage` 的文件夹名是 `<publisher>.<name>`。
-> 从 `local` 换成别的 id 后，旧数据不会被自动读取。迁移方法：
+> **改 `publisher` 会改数据目录**（`globalStorage/<publisher>.<name>`）。本扩展**已内置自动迁移**：
+> 启动时如果当前目录没有库，而旁边存在 `*.debugmem` 旧目录，就复制一次（含 `-wal` / `-shm`），
+> **绝不覆盖已有数据**，并弹一条提示说明从哪个目录迁来。
+>
+> 想手工迁移（或用旧版扩展时）：
 >
 > ```powershell
 > $gs = "$env:APPDATA\Code\User\globalStorage"
 > Copy-Item "$gs\local.debugmem" "$gs\<新publisher>.debugmem" -Recurse
 > ```
 >
-> 若不想迁移，也可以接受"从零开始"——但请先跑一次 `DebugMem: 效果报告` 留个存档。
+> 若确实想从零开始，先跑一次 `DebugMem: 效果报告` 留个存档再删目录。
 
 ### 0.2 注册账号与 token
 

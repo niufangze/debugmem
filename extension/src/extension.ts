@@ -24,6 +24,8 @@ import { describeAge, pathBucket } from './core/text';
 import { computeFacts, worldPrior, checkStaleness, projectIdOf } from './core/worldmodel';
 import type { StructureInput, WorldFact } from './core/worldmodel';
 import { draftFromPolicy, validateSkillDraft, summarizeSkill } from './core/skill';
+import { chooseLegacyDb, shouldMigrate } from './core/migrate';
+import type { LegacyCandidate } from './core/migrate';
 import { reliability } from './core/reliability';
 import { buildEffectReport } from './core/report';
 import { renderEffectReport } from './core/reportFormat';
@@ -119,6 +121,13 @@ export function activate(context: vscode.ExtensionContext): void {
   // Thenable 上没有 catch，先包成 Promise 才能统一处理失败路径
   void Promise.resolve(vscode.workspace.fs.createDirectory(context.globalStorageUri))
     .then(() => {
+      // 扩展 id 变了（换 publisher）之后，旧库还在旁边那个目录里；
+      // 不接过来，用户看到的就是"数据全没了"。只在当前库不存在时才迁移。
+      try {
+        migrateLegacyStore(dbDir, dbFile);
+      } catch (e) {
+        log(`旧库迁移失败（不影响新库使用）：${String(e)}`);
+      }
       try {
         store = new DebugMemStore(dbFile);
       } catch (e) {
@@ -1008,8 +1017,55 @@ async function showMenu(): Promise<void> {
 const FAMILY_LABELS = new Map<string, string>(ROOT_CAUSE_FAMILIES.map((f) => [f.id as string, f.label]));
 const familyLabel = (id: string): string => FAMILY_LABELS.get(id) ?? (id || '未分类');
 
-/** 配置值兜底：用户可能在 settings.json 里填 1e9 或负数，不能让它把开关变成未定义行为 */
-function clampPct(v: unknown): number {
+/**
+ * 把旧扩展目录（换 publisher 之前那个）里的库搬过来。
+ *
+ * 只在**当前库不存在**时动作，因此绝不会覆盖新数据；失败也只记日志，
+ * 因为"迁移失败"不该阻止扩展启动（新库照样能用）。
+ */
+function migrateLegacyStore(dbDir: string, dbFile: string): void {
+  if (fs.existsSync(dbFile)) return;
+  const root = path.dirname(dbDir);
+  const current = path.basename(dbDir);
+  let names: string[] = [];
+  try {
+    names = fs.readdirSync(root);
+  } catch {
+    return; // globalStorage 读不了：交给后面的打开流程报错
+  }
+  const candidates: LegacyCandidate[] = [];
+  for (const name of names) {
+    if (!name.endsWith('.debugmem')) continue;
+    const dbPath = path.join(root, name, 'debugmem.db');
+    try {
+      const st = fs.statSync(dbPath);
+      candidates.push({ dir: name, dbPath, mtimeMs: st.mtimeMs, isCurrent: name === current });
+    } catch {
+      /* 目录在但没有库：忽略 */
+    }
+  }
+  const legacy = chooseLegacyDb(candidates);
+  if (!shouldMigrate(fs.existsSync(dbFile), legacy) || !legacy) return;
+
+  fs.mkdirSync(path.dirname(dbFile), { recursive: true });
+  fs.copyFileSync(legacy.dbPath, dbFile);
+  // -wal / -shm 一并带走：WAL 模式下最近的写入可能还只在 -wal 里，只拷主库会丢一段历史
+  for (const suffix of ['-wal', '-shm']) {
+    const src = legacy.dbPath + suffix;
+    if (!fs.existsSync(src)) continue;
+    try {
+      fs.copyFileSync(src, dbFile + suffix);
+    } catch {
+      /* 拷不动就算了，主库已经拿到 */
+    }
+  }
+  log(`已迁移旧库：${legacy.dir} → ${current}`);
+  void vscode.window.showInformationMessage(
+    `DebugMem：检测到旧版本的数据目录（${legacy.dir}），已迁移到当前目录（${current}）。`,
+  );
+}
+
+/** 配置值兜底：用户可能在 settings.json 里填 1e9 或负数，不能让它把开关变成未定义行为 */function clampPct(v: unknown): number {
   const n = typeof v === 'number' && Number.isFinite(v) ? v : 0;
   return Math.max(0, Math.min(100, Math.round(n)));
 }
