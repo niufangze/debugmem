@@ -1,5 +1,6 @@
 # DebugMem — 修 bug 的经验应该留下来
 
+[![CI](https://github.com/niufangze/debugmem/actions/workflows/ci.yml/badge.svg)](https://github.com/niufangze/debugmem/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![遥测: 无](https://img.shields.io/badge/%E9%81%A5%E6%B5%8B-%E6%97%A0-brightgreen.svg)](PRIVACY.md)
 [![运行时依赖: 0](https://img.shields.io/badge/%E8%BF%90%E8%A1%8C%E6%97%B6%E4%BE%9D%E8%B5%96-0-brightgreen.svg)](extension/package.json)
