@@ -22,8 +22,8 @@ node tools/set-identity.js --check                                   # 复查：
 | 位置 | 现在 | 改成 |
 |---|---|---|
 | `extension/package.json` → `publisher` | `debugmem` | 你在 Marketplace 的 publisher id（小写字母/数字/短横线）。**扩展内置旧目录自动迁移**，换 id 不丢历史数据 |
-| `extension/package.json` → `repository.url` / `homepage` / `bugs.url` | `https://github.com/OWNER/debugmem` | 你的仓库地址 |
-| `extension/CHANGELOG.md` → 底部链接 | `…/OWNER/debugmem/releases/tag/v*` | 同上 |
+| `extension/package.json` → `repository.url` / `homepage` / `bugs.url` | `https://github.com/niufangze/debugmem`（已填） | 换仓库时用 `--owner` / `--repo` 重跑 |
+| `extension/CHANGELOG.md` → 底部链接 | `…/niufangze/debugmem/releases/tag/v*` | 同上 |
 | `extension/test/integration/run.js` → 默认扩展 id | `<publisher>.debugmem` | 同上（或用 `DEBUGMEM_EXT_ID` 临时覆盖） |
 | `docs/`、`README*.md`、`PRIVACY.md` 里的示例目录名 | `debugmem.debugmem` | `<新 publisher>.debugmem` |
 

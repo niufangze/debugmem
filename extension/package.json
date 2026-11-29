@@ -12,11 +12,11 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/OWNER/debugmem.git"
+    "url": "https://github.com/niufangze/debugmem.git"
   },
-  "homepage": "https://github.com/OWNER/debugmem#readme",
+  "homepage": "https://github.com/niufangze/debugmem#readme",
   "bugs": {
-    "url": "https://github.com/OWNER/debugmem/issues"
+    "url": "https://github.com/niufangze/debugmem/issues"
   },
   "keywords": [
     "debugging",
