@@ -242,6 +242,21 @@ export class DebugMemStore {
     this.db.prepare('INSERT OR REPLACE INTO meta(key,value) VALUES (?,?)').run('schema_version', String(SCHEMA_VERSION));
   }
 
+  /**
+   * 读一条键值元数据。
+   *
+   * 用途是"只做一次的界面行为"（首次安装提示）与"跨版本的状态标记"。
+   * 刻意不复用 schema_version：那是结构版本，语义不同，混用会让迁移判断出错。
+   */
+  getMeta(key: string): string | null {
+    const row = this.db.prepare('SELECT value FROM meta WHERE key = ?').get(key) as { value: string } | undefined;
+    return row ? row.value : null;
+  }
+
+  setMeta(key: string, value: string): void {
+    this.db.prepare('INSERT OR REPLACE INTO meta(key,value) VALUES (?,?)').run(key, value);
+  }
+
   /** 幂等加列：老库升级用，避免"加一个字段就要用户删库" */
   private ensureColumn(table: string, column: string, decl: string): void {
     try {

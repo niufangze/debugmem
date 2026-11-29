@@ -155,6 +155,8 @@ export function activate(context: vscode.ExtensionContext): void {
       void recomputeWorld().catch(() => {
         /* 认知重建失败不应阻止扩展启动 */
       });
+
+      showFirstRunNotice();
     })
     .catch((e) => failInit('创建存储目录', e));
 
@@ -1063,6 +1065,34 @@ function migrateLegacyStore(dbDir: string, dbFile: string): void {
   void vscode.window.showInformationMessage(
     `DebugMem：检测到旧版本的数据目录（${legacy.dir}），已迁移到当前目录（${current}）。`,
   );
+}
+
+/**
+ * 首次安装时说明一次"它会在后台做什么"。
+ *
+ * 为什么必须有：这个扩展装完**什么都不会发生**——要等到你下次写崩才动。
+ * 没有这句话，用户会以为"没生效"，然后卸载。
+ * 只弹一次（meta 里记标记）；而且只说事实，不吹效果。
+ */
+function showFirstRunNotice(): void {
+  const st = store;
+  if (!st) return;
+  try {
+    if (st.getMeta('welcomed') === '1') return;
+    st.setMeta('welcomed', '1');
+  } catch {
+    return; // 标记写不进去也别打扰用户
+  }
+  void vscode.window
+    .showInformationMessage(
+      'DebugMem 已在后台开始工作：你下次把报错修好时，它会把「报错 + 你的改动」存在本地；' +
+        '再遇到同类报错会主动提示。无账号、无遥测，数据只在你自己机器上。',
+      '看看有哪些功能',
+      '知道了',
+    )
+    .then((a) => {
+      if (a === '看看有哪些功能') void vscode.commands.executeCommand('debugmem.menu');
+    });
 }
 
 /** 配置值兜底：用户可能在 settings.json 里填 1e9 或负数，不能让它把开关变成未定义行为 */function clampPct(v: unknown): number {

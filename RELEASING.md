@@ -6,17 +6,28 @@
 
 ## 0. 一次性准备（只做一次）
 
-### 0.1 换掉三处占位符
+### 0.1 换掉发布身份（publisher + 仓库地址）
 
-仓库里有三处 `OWNER` / 需替换的标识，发布前必须改掉：
+**一条命令改完 5 处**（package.json 的 publisher/repository/homepage/bugs、CHANGELOG 版本链接、
+集成测试默认扩展 id、文档示例路径）：
+
+```powershell
+node tools/set-identity.js --owner <你的 GitHub 用户名>              # 只改仓库地址
+node tools/set-identity.js --publisher <市场 id> --owner <用户>       # 两个都改
+node tools/set-identity.js --check                                   # 复查：占位符清零才算完
+```
+
+`--check` 有残留会返回 1，可以直接当发布门禁。表里是它改了什么：
 
 | 位置 | 现在 | 改成 |
 |---|---|---|
-| `extension/package.json` → `publisher` | `debugmem`（占位） | 你在 Marketplace 的 publisher id（小写字母/数字/短横线）。**扩展内置了旧目录自动迁移**，换 id 不会丢历史数据 |
+| `extension/package.json` → `publisher` | `debugmem` | 你在 Marketplace 的 publisher id（小写字母/数字/短横线）。**扩展内置旧目录自动迁移**，换 id 不丢历史数据 |
 | `extension/package.json` → `repository.url` / `homepage` / `bugs.url` | `https://github.com/OWNER/debugmem` | 你的仓库地址 |
 | `extension/CHANGELOG.md` → 底部链接 | `…/OWNER/debugmem/releases/tag/v*` | 同上 |
+| `extension/test/integration/run.js` → 默认扩展 id | `<publisher>.debugmem` | 同上（或用 `DEBUGMEM_EXT_ID` 临时覆盖） |
+| `docs/`、`README*.md`、`PRIVACY.md` 里的示例目录名 | `debugmem.debugmem` | `<新 publisher>.debugmem` |
 
-验收：`cd extension; npx vsce ls` 能列出文件；`npm run package` 无 warning。
+验收：`node tools/set-identity.js --check` 返回 0；`cd extension; npx vsce ls` 能列出文件；`npm run package` 无 warning。
 
 > **改 `publisher` 会改数据目录**（`globalStorage/<publisher>.<name>`）。本扩展**已内置自动迁移**：
 > 启动时如果当前目录没有库，而旁边存在 `*.debugmem` 旧目录，就复制一次（含 `-wal` / `-shm`），
