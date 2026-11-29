@@ -1,9 +1,15 @@
 # DebugMem — 修 bug 的经验应该留下来
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![遥测: 无](https://img.shields.io/badge/%E9%81%A5%E6%B5%8B-%E6%97%A0-brightgreen.svg)](PRIVACY.md)
+[![运行时依赖: 0](https://img.shields.io/badge/%E8%BF%90%E8%A1%8C%E6%97%B6%E4%BE%9D%E8%B5%96-0-brightgreen.svg)](extension/package.json)
+[![测试: 243](https://img.shields.io/badge/%E6%B5%8B%E8%AF%95-243%20%E5%85%A8%E7%BB%BF-brightgreen.svg)](CONTRIBUTING.md)
+
 **一个本地优先的调试记忆。** 它记录你每次是怎么把报错修好的；下次同类报错出现时，把上次的修法
 直接摆到你面前——并且能回答一个别的工具不回答的问题：**这玩意儿到底有没有让你更快。**
 
 > [English](README.md) · 界面目前是中文
+
 
 ---
 

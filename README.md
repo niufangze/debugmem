@@ -1,5 +1,10 @@
 # DebugMem
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Telemetry: none](https://img.shields.io/badge/telemetry-none-brightgreen.svg)](PRIVACY.md)
+[![Runtime deps: 0](https://img.shields.io/badge/runtime%20deps-0-brightgreen.svg)](extension/package.json)
+[![Tests: 243](https://img.shields.io/badge/tests-243%20green-brightgreen.svg)](CONTRIBUTING.md)
+
 **A local-first memory for debugging.** It records how you fixed each error, and next time the same
 class of error appears, it puts that fix in front of you — with a measurable answer to "did this
 actually help?".
