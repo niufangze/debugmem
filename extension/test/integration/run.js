@@ -113,6 +113,67 @@ exports.run = async function run() {
       }
     });
 
+    await step('终端捕获：真实跑崩 → 改码 → 重跑成功 → 落库（DEBUGMEM_EXPECT_TERMINAL=1 时校验）', async () => {
+      if (process.env.DEBUGMEM_EXPECT_TERMINAL !== '1') return '(跳过)';
+      // 这是整条产品链路里最关键、也最容易静默失效的一段：
+      // 依赖 Shell Integration、事件 API、输出流读取、traceback 解析、文件快照、diff。
+      // 任何一环坏了，表现都是"装了但什么都不记"，所以必须在真实宿主里验一次。
+      const ud = process.env.DEBUGMEM_UD;
+      const ws = process.env.DEBUGMEM_WS;
+      if (!ud || !ws) throw new Error('需要 DEBUGMEM_UD 与 DEBUGMEM_WS');
+      const dbPath = path.join(ud, 'User', 'globalStorage', 'debugmem.debugmem', 'debugmem.db');
+      const { DatabaseSync } = require('node:sqlite');
+      const count = (sql) => {
+        const db = new DatabaseSync(dbPath, { readOnly: true });
+        try {
+          return db.prepare(sql).get().c;
+        } finally {
+          db.close();
+        }
+      };
+      const waitFor = async (fn, ms, label) => {
+        const t0 = Date.now();
+        for (;;) {
+          if (fn()) return;
+          if (Date.now() - t0 > ms) throw new Error(`等待超时：${label}`);
+          await new Promise((r) => setTimeout(r, 250));
+        }
+      };
+
+      const file = path.join(ws, 'boom.py');
+      const beforeOnsets = count('SELECT COUNT(*) c FROM onsets');
+      fs.writeFileSync(file, 'value = None\nprint(value.name)\n', 'utf8');
+
+      const term = vscode.window.createTerminal({ name: 'debugmem-integration', cwd: ws });
+      term.show();
+      // 真机实测：无界面的测试宿主里，Shell Integration 就绪可能要好几秒；
+      // 拿不到就直接跳过并说明原因，而不是给一个"超时"的假失败。
+      let hasSI = false;
+      for (let i = 0; i < 60; i++) {
+        if (term.shellIntegration) {
+          hasSI = true;
+          break;
+        }
+        await new Promise((r) => setTimeout(r, 250));
+      }
+      if (!hasSI) {
+        term.dispose();
+        return '(跳过：该测试宿主未提供 Shell Integration，终端捕获无法在此环境验证)';
+      }
+      term.sendText(`python "${file}"`);
+      await waitFor(() => count('SELECT COUNT(*) c FROM onsets') > beforeOnsets, 60000, '跑崩后记下 onset');
+
+      // 改好，再用**同一条命令**重跑：扩展用「命令行|签名」匹配同一次回归
+      fs.writeFileSync(file, 'value = None\nprint("" if value is None else value.name)\n', 'utf8');
+      await new Promise((r) => setTimeout(r, 1500));
+      const beforeTraces = count('SELECT COUNT(*) c FROM traces');
+      term.sendText(`python "${file}"`);
+      await waitFor(() => count('SELECT COUNT(*) c FROM traces') > beforeTraces, 60000, '重跑成功后落库');
+
+      term.dispose();
+      return `onsets +${count('SELECT COUNT(*) c FROM onsets') - beforeOnsets}, traces +${count('SELECT COUNT(*) c FROM traces') - beforeTraces}`;
+    });
+
     flush(null);
     console.log('[integration] 全部通过 ✔');
   } catch (e) {
