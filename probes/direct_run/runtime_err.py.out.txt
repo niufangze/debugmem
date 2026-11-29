@@ -1,0 +1,14 @@
+﻿python.exe : Traceback (most recent call last):
+At line:20 char:3
++   & python (Join-Path $dir $f) 2>&1 | Out-File -Encoding utf8 $out
++   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Traceback (most recent call last)::String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  File "C:\Users\121\Desktop\VS code��� ����\spike\probes\direct_run\runtime_err.py", line 7, in <module>
+    print(render(load()))
+          ^^^^^^^^^^^^^^
+  File "C:\Users\121\Desktop\VS code��� ����\spike\probes\direct_run\runtime_err.py", line 5, in render
+    return u.name
+           ^^^^^^
+AttributeError: 'NoneType' object has no attribute 'name'

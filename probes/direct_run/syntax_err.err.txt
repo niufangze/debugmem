@@ -1,0 +1,4 @@
+  File "C:\Users\121\Desktop\VS code²å¼þ ³õ°æ\spike\probes\direct_run\syntax_err.py", line 1
+    if True
+           ^
+SyntaxError: expected ':'

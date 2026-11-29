@@ -1,0 +1,10 @@
+﻿python.exe :   File "C:\Users\121\Desktop\VS code��� ����\spike\probes\direct_run\syntax_err.py", line 1
+At line:20 char:3
++   & python (Join-Path $dir $f) 2>&1 | Out-File -Encoding utf8 $out
++   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (  File "C:\User...err.py", line 1:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+    if True
+           ^
+SyntaxError: expected ':'
