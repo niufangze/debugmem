@@ -17,7 +17,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           # 需要 Node ≥ 22：扩展用内置 node:sqlite（零原生依赖的关键）
           node-version: '22'
