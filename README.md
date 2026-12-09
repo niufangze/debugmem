@@ -48,11 +48,18 @@ supporting data no longer holds, skills degrade after consecutive failures and r
 
 ## Quick start
 
-1. Install the `.vsix` (see [`extension/`](extension/README.md)) or from the Marketplace.
-2. Open a Python folder and use an integrated terminal with Shell Integration
+**Install from [Releases](https://github.com/niufangze/debugmem/releases)** — download
+`debugmem-*.vsix`, then in VS Code: Extensions panel → `...` (top-right) → *Install from VSIX* → reload.
+
+> Distribution is **GitHub-only**: there is no Marketplace listing, no account to sign up for, no
+> review queue. Every release ships the `.vsix` as an asset.
+
+Then:
+
+1. Open a Python folder and use an integrated terminal with Shell Integration
    (PowerShell / bash / zsh / fish — **not `cmd.exe`**).
-3. Debug normally. Every crash + fix becomes a trace.
-4. Run `DebugMem: 效果报告` (effect report) at any time to see how far the evidence goes.
+2. Debug normally. Every crash + fix becomes a trace.
+3. Run `DebugMem: 效果报告` (effect report) at any time to see how far the evidence goes.
 
 No account, no telemetry, no network calls — except when *you* invoke policy induction, which calls
 the language model already available in your editor after showing you exactly what will be sent.

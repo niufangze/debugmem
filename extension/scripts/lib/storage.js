@@ -4,7 +4,7 @@
  * 定位"用户的真实记忆库"。
  *
  * 为什么需要单独一层：目录名是 `<publisher>.debugmem`，而 publisher 是一个会变的量——
- * 本地开发用 `local`，上架 Marketplace 后变成你的 publisher id。任何把
+ * 本地开发用 `local`，正式分发后可能换成别的 id（本仓库现在是 `debugmem`）。任何把
  * `globalStorage/local.debugmem/debugmem.db` 写死的工具（报表、导出、诊断），
  * 都会在换 publisher 的那一天**静默指向一个空库**，然后得出"一条数据都没有"的结论。
  *

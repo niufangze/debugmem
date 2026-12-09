@@ -2,7 +2,7 @@
   "name": "debugmem",
   "displayName": "DebugMem — 调试经验记忆 (local-first debugging memory)",
   "description": "把你每次修 bug 的过程沉淀成可复用的检查路径，下次同类报错自动提醒。Local-first debugging memory for Python: records each error + your fix, resurfaces it next time. No account, no telemetry.",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "publisher": "debugmem",
   "license": "MIT",
   "icon": "icon.png",
@@ -188,11 +188,10 @@
     "synthetic:gen": "python ../probes/gen_synthetic_faults.py",
     "synthetic:ingest": "node scripts/synthetic-ingest.js --db ../synthetic-data/debugmem-synthetic.db",
     "debug:ranking": "node scripts/debug-ranking.js",
-    "package": "vsce package --no-dependencies --out debugmem-0.2.0.vsix",
+    "package": "vsce package --no-dependencies --out debugmem-0.2.1.vsix",
     "verify": "npm run typecheck && npm test && npm run selftest && npm run docs:check",
     "integration": "powershell -NoProfile -ExecutionPolicy Bypass -File ./run-integration.ps1",
-    "package:verify": "node scripts/verify-vsix.js",
-    "publish:marketplace": "vsce publish"
+    "package:verify": "node scripts/verify-vsix.js"
   },
   "devDependencies": {
     "@types/node": "^26.6.6",

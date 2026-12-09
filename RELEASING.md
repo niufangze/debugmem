@@ -1,66 +1,39 @@
 # 发布流程（RELEASING）
 
-本文件是**发一个版本**的完整清单。照着做，每一步都有验收标准——不要跳。
+**分发方式：只走 GitHub Release。** 不发布到 VS Code Marketplace，因此**不需要 publisher 账号、不需要 PAT、不需要审核**——
+打一个 tag，工作流自动校验、打包、把 `.vsix` 附到 Release 上。
+
+用户安装：下载 Release 里的 `.vsix` → VS Code 扩展面板右上角 `...` → *Install from VSIX*。
+
+下面每一步都有验收标准，不要跳。
 
 ---
 
-## 0. 一次性准备（只做一次）
+## 0. 一次性准备（仓库已就绪，通常不用做）
 
-### 0.1 换掉发布身份（publisher + 仓库地址）
-
-**一条命令改完 5 处**（package.json 的 publisher/repository/homepage/bugs、CHANGELOG 版本链接、
-集成测试默认扩展 id、文档示例路径）：
+### 0.1 发布身份（只在换人/换仓库时用）
 
 ```powershell
-node tools/set-identity.js --owner <你的 GitHub 用户名>              # 只改仓库地址
-node tools/set-identity.js --publisher <市场 id> --owner <用户>       # 两个都改
-node tools/set-identity.js --check                                   # 复查：占位符清零才算完
+node tools/set-identity.js --check                                  # 看现状与残留占位符
+node tools/set-identity.js --owner <GitHub 用户名>                    # 只改仓库地址
+node tools/set-identity.js --publisher <id> --owner <用户>             # 连扩展 id 一起改
 ```
 
-`--check` 有残留会返回 1，可以直接当发布门禁。表里是它改了什么：
+它一次改 5 处（package.json 的 publisher/repository/homepage/bugs、CHANGELOG 版本链接、集成测试默认扩展 id、文档示例路径）。
 
-| 位置 | 现在 | 改成 |
+| 项 | 现在 | 说明 |
 |---|---|---|
-| `extension/package.json` → `publisher` | `debugmem` | 你在 Marketplace 的 publisher id（小写字母/数字/短横线）。**扩展内置旧目录自动迁移**，换 id 不丢历史数据 |
-| `extension/package.json` → `repository.url` / `homepage` / `bugs.url` | `https://github.com/niufangze/debugmem`（已填） | 换仓库时用 `--owner` / `--repo` 重跑 |
-| `extension/CHANGELOG.md` → 底部链接 | `…/niufangze/debugmem/releases/tag/v*` | 同上 |
-| `extension/test/integration/run.js` → 默认扩展 id | `<publisher>.debugmem` | 同上（或用 `DEBUGMEM_EXT_ID` 临时覆盖） |
-| `docs/`、`README*.md`、`PRIVACY.md` 里的示例目录名 | `debugmem.debugmem` | `<新 publisher>.debugmem` |
+| `publisher` | `debugmem` | **不涉及市场**，但它决定扩展 id（`debugmem.debugmem`）与数据目录（`globalStorage/<publisher>.debugmem`）。改它**不会丢数据**：启动时会自动迁移旧目录 |
+| 仓库地址 | `https://github.com/niufangze/debugmem` | `--owner` 改 |
+| 版本 | 见 `extension/package.json` | 发版时改，见 §1.1 |
 
-验收：`node tools/set-identity.js --check` 返回 0；`cd extension; npx vsce ls` 能列出文件；`npm run package` 无 warning。
+验收：`node tools/set-identity.js --check` 返回 0。
 
-> **改 `publisher` 会改数据目录**（`globalStorage/<publisher>.<name>`）。本扩展**已内置自动迁移**：
-> 启动时如果当前目录没有库，而旁边存在 `*.debugmem` 旧目录，就复制一次（含 `-wal` / `-shm`），
-> **绝不覆盖已有数据**，并弹一条提示说明从哪个目录迁来。
->
-> 想手工迁移（或用旧版扩展时）：
->
-> ```powershell
-> $gs = "$env:APPDATA\Code\User\globalStorage"
-> Copy-Item "$gs\local.debugmem" "$gs\<新publisher>.debugmem" -Recurse
-> ```
->
-> 若确实想从零开始，先跑一次 `DebugMem: 效果报告` 留个存档再删目录。
+### 0.2 账号与密钥
 
-### 0.2 注册账号与 token
+**不需要。** GitHub Release 用仓库自带的 `GITHUB_TOKEN`（工作流里由 `permissions: contents: write` 授予），不额外配 secret。
 
-```powershell
-npx vsce login <你的 publisher id>   # 粘贴 Marketplace PAT
-```
-
-PAT 需要 **Marketplace → Manage** 权限。token 不要写进仓库。
-
-### 0.3 建仓库
-
-```powershell
-git init
-git add -A
-git commit -m "chore: initial public release"
-git remote add origin https://github.com/<你>/debugmem.git
-git push -u origin main
-```
-
-验收：GitHub 页面上 README 渲染正常、徽章不 404、`LICENSE` 被识别为 MIT。
+> 只有一种例外：如果你以后想改发 Marketplace，才需要 `vsce login` + PAT。当前流程完全不需要。
 
 ---
 
@@ -73,8 +46,9 @@ cd extension
 npm version patch|minor|major --no-git-tag-version
 ```
 
-- **patch**：只改 bug；**minor**：加功能、不改语义；**major**：数据结构或默认行为变化。
+- **patch**：只改 bug / 文档；**minor**：加功能、不改语义；**major**：数据结构或默认行为变化。
 - 同时更新 `extension/CHANGELOG.md`（写"用户能感知到什么"，不是 commit log）。
+- 打包脚本里的文件名跟着改：`package.json → scripts.package` 的 `--out debugmem-<版本>.vsix`。
 
 验收：`package.json` 的 `version` 与 CHANGELOG 顶部一致。
 
@@ -83,23 +57,30 @@ npm version patch|minor|major --no-git-tag-version
 ```powershell
 cd extension
 npm run typecheck                      # 0 error
-npm test                               # 全部单测
-node scripts/replay.js --self-test     # 13 项
-node scripts/export.js --self-test     # 14 项
-npm run docs:check                     # 文档链接（目录一改就断）
+npm test                               # 全部单测（会自动先编译）
+npm run selftest                       # 27 项脚本自检
+npm run docs:check                     # 文档相对链接
 cd ..
 python corpus/l1/make_corpus.py --check  # 语料自洽
-node probes/corpus_families.js         # 语料落点
+node probes/corpus_families.js         # 语料落点（三族各 3 条）
 ```
 
-验收：**任何一项红就不发。** 尤其不要用"上次是绿的"代替现在跑一遍。
+验收：**任何一项红就不发。** 不要用"本地/上次是绿的"代替现在跑一遍——
+CI 曾经两次因为"本地有 out/、有生成物而干净检出没有"失败，就是这么来的。
 
 ### 1.3 打包并自检
 
 ```powershell
 cd extension
-npm run package        # → debugmem-<version>.vsix
-node scripts/verify-vsix.js <解压后的 extension 目录>
+npm run package        # → debugmem-<版本>.vsix
+```
+
+解包后跑产物自检（`verify-vsix.js` 需要传解压后的目录）：
+
+```powershell
+$tmp = Join-Path $env:TEMP "vsix-check"; Remove-Item $tmp -Recurse -Force -ErrorAction SilentlyContinue
+Copy-Item *.vsix (Join-Path $env:TEMP 'p.vsix.zip'); Expand-Archive (Join-Path $env:TEMP 'p.vsix.zip') $tmp
+node scripts/verify-vsix.js (Join-Path $tmp 'extension')
 ```
 
 验收：
@@ -111,10 +92,10 @@ node scripts/verify-vsix.js <解压后的 extension 目录>
 ### 1.4 本地安装验证（**必做**）
 
 ```powershell
-code --install-extension debugmem-<version>.vsix --force
+code --install-extension debugmem-<版本>.vsix --force
 ```
 
-然后**手工**走一遍（这一步自动化不了，而且历史 bug 全在这里）：
+然后**手工**走一遍（自动化替不了，历史 bug 全在这里）：
 
 1. 重载窗口 → 状态栏出现 `DebugMem N`；
 2. 打开一个 Python 文件夹 → 集成终端（PowerShell）跑一个会崩的脚本 → 改 → 重跑成功；
@@ -123,30 +104,33 @@ code --install-extension debugmem-<version>.vsix --force
 5. `DebugMem: 环境诊断` 全绿；
 6. `DebugMem: 菜单` 能列出全部命令且都能点开。
 
-### 1.5 发布
+> 为什么第 2 步必须手工：集成测试宿主拿不到 Shell Integration（`createTerminal().shellIntegration` 为 undefined），
+> 所以"终端捕获"这段只能在你真实窗口里验。脚本会明确跳过，不会假装通过。
+
+### 1.5 发版：tag → 自动 Release
 
 ```powershell
-cd extension
-npx vsce publish --packagePath debugmem-<version>.vsix
+git tag v<版本>
+git push origin v<版本>
 ```
 
-或者先 `npx vsce package` 再在 Marketplace 网页上传。
+`.github/workflows/release.yml` 会：`npm ci` → typecheck → 全部测试 → 自检 → 打包 → **建 Release 并附上 vsix**。
+不需要手动上传，不需要网页操作。
 
-> **建议补两张真实截图**（本仓库没有截图，因为不想放合成图）：一张"报错行灯泡里的历史修复"，
-> 一张"效果报告"。市场页面上有截图与只有文字的转化率差很多。截图请来自**你自己真实使用**的窗口，
-> 不要摆拍。
+验收：
 
-### 1.6 GitHub Release
+- Actions 里 `Release` 工作流绿；
+- Release 页面能直接下到 `debugmem-<版本>.vsix`；
+- 在**另一台机器/干净配置**上下载安装能跑（至少确认包大小与版本号对）。
 
-```powershell
-git tag v<version>
-git push origin v<version>
-```
+> 手动兜底：工作流挂了也能网页上传——Releases → Draft a new release → 选 tag → 传 vsix。
 
-在 GitHub 上建 Release：标题 `v<version>`，正文＝CHANGELOG 对应段落，附件上传 `.vsix`。
-（`.github/workflows/release.yml` 会在打 tag 时自动构建并附上 vsix，见文件内注释。）
+### 1.6 建议（不强制）
 
-验收：Release 页面能直接下载 vsix；README 的安装说明指得通。
+- **补一张真实截图**：本仓库没有截图，因为不想放合成图。截图请来自你自己真实使用的窗口。
+- README 顶部的 CI 与 License 徽章会自动反映状态；想加版本徽章就用
+  `https://img.shields.io/github/v/release/niufangze/debugmem`（注意 Markdown 里徽章要写成
+  图片再套链接，否则会被当成普通链接）。
 
 ---
 
@@ -154,23 +138,21 @@ git push origin v<version>
 
 | 动作 | 为什么 |
 |---|---|
-| 看 Marketplace 的 Q&A / issue | 头 48 小时的用户反馈最有信息量 |
-| 记录首次安装量、激活失败率 | 激活失败通常意味着 `engines` 或依赖问题 |
-| 一周后跑一次 `DebugMem: 效果报告` | 建立基线，不要等两周才发现数据不对 |
-| 把"这次发布踩到的坑"补进本文件 | 流程文档不更新就会腐烂 |
+| 看 GitHub issues / Releases 的下载数 | 头 48 小时的反馈最有信息量；下载数用 API 就能看 |
+| 记录首次安装失败的报障 | 激活失败通常意味着 `engines` 或 `node:sqlite` 不可用 |
+| 一周后跑一次 `DebugMem: 效果报告` | 建立基线，别等两周才发现数据不对 |
+| 把这次踩到的坑补进本文件 | 流程文档不更新就会腐烂 |
 
 ## 3. 版本纪律
 
-- **不做破坏性数据迁移**：`node:sqlite` 的表结构用 `CREATE TABLE IF NOT EXISTS` + `ensureColumn` 演进，
-  旧库必须能直接打开；
+- **不做破坏性数据迁移**：表结构用 `CREATE TABLE IF NOT EXISTS` + `ensureColumn` 演进，旧库必须能直接打开；
 - **不删命令**：删了会让用户的快捷键/习惯失效，改为标记 deprecated；
-- **不悄悄改指标口径**：`report.ts` 里任何口径变化都要在 CHANGELOG 里单独说明——
-  否则历史数据与新旧报告不可比。
+- **不悄悄改指标口径**：`report.ts` 里任何口径变化都要在 CHANGELOG 里单独说明，否则历史数据与旧报告不可比；
+- **tag 一旦有下载就别挪**：GitHub 上你可以删 Release、改 tag，但**用户已经下载的 vsix 收不回来**。
 
 ## 4. 出问题怎么回滚
 
-Marketplace 上**可以 unpublish 但不能收回已安装的版本**。所以：
-
-1. 立即发一个 `patch` 修掉，而不是等；
-2. 如果问题是数据损坏，Release 说明里给出"删库重来"的具体路径（`PRIVACY.md` 第 1 节）；
-3. 在 CHANGELOG 里如实记录事故，不写"小问题已修复"。
+1. 立即发一个 `patch` 修掉，比等更好；
+2. 严重问题时：把有问题的 Release 标成 *Pre-release* 或删除附件，并在 Release 说明里写清"请用 vX.Y.Z"；
+3. 数据损坏：Release 说明里给出"删库重来"的具体路径（`PRIVACY.md` 第 1 节）；
+4. 在 CHANGELOG 里如实记录事故，不写"小问题已修复"。

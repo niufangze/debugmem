@@ -25,7 +25,7 @@ L2 永远停在候选、结晶永远拿不到原料，而每个部件单独看�
 ## 开发环境
 
 ```powershell
-git clone https://github.com/OWNER/debugmem.git
+git clone https://github.com/niufangze/debugmem.git
 cd debugmem/extension
 npm install
 npm run compile

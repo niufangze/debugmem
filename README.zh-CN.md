@@ -46,10 +46,16 @@ L3  环境事实     这个项目里"通常什么成立"，每条都带推翻条
 
 ## 快速开始
 
-1. 安装 `.vsix`（见 [`extension/`](extension/README.md)）或从市场安装；
-2. 打开一个 Python 文件夹，用**支持 Shell Integration 的集成终端**（PowerShell / bash / zsh / fish，**不能是 cmd.exe**）；
-3. 正常调试即可，每次"跑崩 → 改好 → 重跑通过"都会变成一条轨迹；
-4. 随时运行 `DebugMem: 效果报告` 看证据走到哪一步。
+**从 [Releases](https://github.com/niufangze/debugmem/releases) 下载安装**：下 `debugmem-*.vsix` →
+VS Code 扩展面板右上角 `...` → *Install from VSIX* → 重载窗口。
+
+> 分发方式**只有 GitHub Release**：没有市场页面、不用注册账号、也没有审核队列。每个版本都把 `.vsix` 作为附件。
+
+然后：
+
+1. 打开一个 Python 文件夹，用**支持 Shell Integration 的集成终端**（PowerShell / bash / zsh / fish，**不能是 cmd.exe**）；
+2. 正常调试即可，每次"跑崩 → 改好 → 重跑通过"都会变成一条轨迹；
+3. 随时运行 `DebugMem: 效果报告` 看证据走到哪一步。
 
 无账号、无遥测、不联网——唯一的外部通信是**你主动点**「归纳策略」时调用编辑器里已有的语言模型，
 且发送前会把要发的内容列给你看。

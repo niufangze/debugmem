@@ -3,6 +3,22 @@
 本文件记录所有值得用户注意的变更。格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本号遵循 [Semantic Versioning](https://semver.org/lang/zh-CN/)。
 
+## [0.2.1] - 2026-11-29
+
+### Changed
+
+- **分发方式改为只走 GitHub Release**：不发布 VS Code Marketplace，因此不需要注册 publisher 账号、
+  不需要 PAT、不经过任何审核。安装方式：下载 Release 里的 `.vsix` → 扩展面板 `...` → *Install from VSIX*。
+- 发布工作流相应简化：打 tag 后自动校验、打包、把 `.vsix` 附到 Release（不再有 Marketplace 发布步骤）。
+- 文档与 README 的安装说明改成 GitHub Release 路径；`publish:marketplace` 脚本移除。
+
+### Fixed（CI 上暴露的两个可复现性问题）
+
+- 干净检出时测试全红：`out/` 是构建产物（gitignore），而测试 `require('../out/...')`。
+  已加 `pretest` / `preselftest` 钩子，`npm test` 永远先编译。
+- 部分测试依赖被 gitignore 的生成物（`probes/py_errors.json`、`probes/direct_run/*.txt`）。
+  这些是稳定语料，已作为 fixture 入库；生成器保留在 `probes/`。
+
 ## [0.2.0] - 2026-11-25
 
 ### Added
@@ -51,5 +67,6 @@
 - 对照组：按 `hash(签名, 日期)` 确定性扣下约 1/3 的帮助，用于因果对照。
 - 环境诊断与诊断日志（终端捕获静默失效时的排查入口）。
 
-[0.2.0]: https://github.com/OWNER/debugmem/releases/tag/v0.2.0
-[0.1.0]: https://github.com/OWNER/debugmem/releases/tag/v0.1.0
+[0.2.1]: https://github.com/niufangze/debugmem/releases/tag/v0.2.1
+[0.2.0]: https://github.com/niufangze/debugmem/releases/tag/v0.2.0
+[0.1.0]: https://github.com/niufangze/debugmem/releases/tag/v0.1.0

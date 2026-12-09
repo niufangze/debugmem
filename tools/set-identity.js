@@ -59,7 +59,7 @@ function currentIdentity() {
 function check() {
   const id = currentIdentity();
   const problems = [];
-  if (id.publisher === 'local') problems.push('publisher 仍是开发占位 `local`（VS Code 市场要求真实 publisher id）');
+  if (id.publisher === 'local') problems.push('publisher 仍是开发占位 `local`（它决定扩展 id 与数据目录名，请固定一个）');
   if (!id.owner || id.owner === 'OWNER') problems.push('仓库地址仍是占位 `OWNER`（repository/homepage/bugs 会是 404）');
 
   const pkgRaw = read(PKG);
@@ -67,7 +67,7 @@ function check() {
     if (!pkgRaw.includes(`"${key}"`)) problems.push(`package.json 缺少 "${key}"`);
   }
   const icon = path.join(ROOT, 'extension', 'icon.png');
-  if (!fs.existsSync(icon)) problems.push('缺少 icon.png（市场列表会没有图标）');
+  if (!fs.existsSync(icon)) problems.push('缺少 icon.png（扩展详情页没有图标）');
 
   console.log('当前发布身份');
   console.log(`  扩展名    ${id.extensionId}`);
@@ -94,7 +94,7 @@ function rewriteAll({ publisher, owner, repo }) {
       return 2;
     }
     if (publisher === 'local') {
-      console.error('publisher 不能用 `local`：那是开发占位，市场不接受');
+      console.error('publisher 不能用 `local`：那是开发占位，会让扩展 id 变来变去');
       return 2;
     }
     changes.push(['extension/package.json', 'publisher', pkg.publisher, publisher]);
