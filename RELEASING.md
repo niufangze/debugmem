@@ -115,6 +115,15 @@ git push origin v<版本>
 ```
 
 `.github/workflows/release.yml` 会：`npm ci` → typecheck → 全部测试 → 自检 → 打包 → **建 Release 并附上 vsix**。
+
+> 若 `git push` 报 `Failed to connect to github.com:443`（本机实测会间歇性出现，`api.github.com` 却正常）：
+> 先重试一次；仍不行就网页建 tag（Releases → *Draft a new release* → 填新 tag 名 → Publish，
+> 工作流同样会被触发），或用 API 建 ref：
+>
+> ```powershell
+> $sha = git rev-parse HEAD
+> # POST /repos/<owner>/<repo>/git/refs  { "ref": "refs/tags/v0.x.y", "sha": $sha }
+> ```
 不需要手动上传，不需要网页操作。
 
 验收：
